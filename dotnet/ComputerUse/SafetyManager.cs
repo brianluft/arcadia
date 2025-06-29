@@ -18,11 +18,25 @@ public class SafetyManager
 
     public void ConfirmClick(Point point)
     {
-        SafetyCrosshairForm? crosshairForm = null;
+        SafetyRectangleForm? crosshairForm = null;
         try
         {
+            // Calculate DPI scaling factor for crosshair dimensions (same as in SafetyRectangleForm)
+            float dpiScaling;
+            using (var g = System.Drawing.Graphics.FromHwnd(IntPtr.Zero))
+            {
+                dpiScaling = g.DpiX / 96f;
+            }
+
+            int crosshairLength = (int)(64 * dpiScaling);
+            int crosshairThickness = (int)(3 * dpiScaling);
+            int formSize = crosshairLength + crosshairThickness;
+
+            // Create rectangle centered on target point
+            Rectangle crosshairRect = new Rectangle(point.X - formSize / 2, point.Y - formSize / 2, formSize, formSize);
+
             // Show crosshair form at target point
-            crosshairForm = new SafetyCrosshairForm(point);
+            crosshairForm = new SafetyRectangleForm(crosshairRect, crosshair: true);
             crosshairForm.Show();
 
             // Create prompt message

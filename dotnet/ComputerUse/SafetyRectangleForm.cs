@@ -6,13 +6,23 @@ namespace ComputerUse;
 
 public partial class SafetyRectangleForm : Form
 {
-    private readonly System.Windows.Forms.Timer _blinkTimer;
     private readonly Rectangle _targetRectangle;
-    private bool _isVisible = true;
+    private readonly bool _showCrosshair;
+    private readonly int _crosshairLength;
+    private readonly int _crosshairThickness;
 
-    public SafetyRectangleForm(Rectangle rectangle)
+    public SafetyRectangleForm(Rectangle rectangle, bool crosshair = false)
     {
         _targetRectangle = rectangle;
+        _showCrosshair = crosshair;
+
+        // Calculate DPI scaling factor for crosshair dimensions
+        using (var g = CreateGraphics())
+        {
+            float dpiScaling = g.DpiX / 96f;
+            _crosshairLength = (int)(64 * dpiScaling);
+            _crosshairThickness = (int)(3 * dpiScaling);
+        }
 
         SuspendLayout();
 
@@ -47,55 +57,62 @@ public partial class SafetyRectangleForm : Form
         );
 
         ResumeLayout(false);
-
-        _blinkTimer = new System.Windows.Forms.Timer
-        {
-            Interval = 250, // 250ms blink interval
-        };
-        _blinkTimer.Tick += BlinkTimer_Tick;
-        _blinkTimer.Start();
-    }
-
-    private void BlinkTimer_Tick(object? sender, EventArgs e)
-    {
-        _isVisible = !_isVisible;
-        Invalidate(); // Trigger repaint
     }
 
     protected override void OnPaint(PaintEventArgs e)
     {
         base.OnPaint(e);
 
-        if (!_isVisible)
-            return;
-
         var graphics = e.Graphics;
-        using (var brush = new SolidBrush(Color.Magenta))
-        {
-            // Fill the entire client area with magenta
-            graphics.FillRectangle(brush, ClientRectangle);
-        }
-    }
 
-    protected override void OnFormClosing(FormClosingEventArgs e)
-    {
-        _blinkTimer?.Stop();
-        base.OnFormClosing(e);
+        // Create halftone pattern brush
+        var halftoneColor = _showCrosshair ? Color.White : Color.Magenta;
+        using (
+            var hatchBrush = new System.Drawing.Drawing2D.HatchBrush(
+                System.Drawing.Drawing2D.HatchStyle.Percent50,
+                halftoneColor,
+                Color.Lime
+            )
+        )
+        {
+            // Fill the entire client area with halftone pattern
+            graphics.FillRectangle(hatchBrush, ClientRectangle);
+        }
+
+        // Draw crosshair if enabled
+        if (_showCrosshair)
+        {
+            using (var crosshairBrush = new SolidBrush(Color.Magenta))
+            {
+                // Calculate crosshair position at center of rectangle
+                int centerX = Width / 2;
+                int centerY = Height / 2;
+                int halfLength = _crosshairLength / 2;
+                int halfThickness = _crosshairThickness / 2;
+
+                // Draw horizontal line
+                graphics.FillRectangle(
+                    crosshairBrush,
+                    centerX - halfLength,
+                    centerY - halfThickness,
+                    _crosshairLength,
+                    _crosshairThickness
+                );
+
+                // Draw vertical line
+                graphics.FillRectangle(
+                    crosshairBrush,
+                    centerX - halfThickness,
+                    centerY - halfLength,
+                    _crosshairThickness,
+                    _crosshairLength
+                );
+            }
+        }
     }
 
     protected override void Dispose(bool disposing)
     {
-        if (disposing)
-        {
-            _blinkTimer?.Dispose();
-        }
         base.Dispose(disposing);
-    }
-
-    // Prevent user from closing via Alt+F4 or other means
-    protected override void OnFormClosed(FormClosedEventArgs e)
-    {
-        _blinkTimer?.Stop();
-        base.OnFormClosed(e);
     }
 }
