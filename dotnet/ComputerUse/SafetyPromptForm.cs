@@ -11,7 +11,6 @@ public partial class SafetyPromptForm : Form
     private float _remainingSeconds;
     private readonly Label _messageLabel;
     private readonly ProgressBar _progressBar;
-    private readonly Button _cancelButton;
     private readonly TableLayoutPanel _tableLayout;
 
     public SafetyPromptForm(string message, int countdownSeconds)
@@ -26,7 +25,7 @@ public partial class SafetyPromptForm : Form
         SuspendLayout();
 
         // Form properties
-        Text = "AI Action Confirmation";
+        Text = "AI Action";
         StartPosition = FormStartPosition.CenterScreen;
         FormBorderStyle = FormBorderStyle.FixedDialog;
         MaximizeBox = false;
@@ -43,12 +42,11 @@ public partial class SafetyPromptForm : Form
             AutoSize = true,
             AutoSizeMode = AutoSizeMode.GrowAndShrink,
             ColumnCount = 1,
-            RowCount = 3,
+            RowCount = 2,
             Padding = new Padding((int)(20 * dpiScaling)),
         };
 
         _tableLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
-        _tableLayout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
         _tableLayout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
         _tableLayout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
 
@@ -73,31 +71,11 @@ public partial class SafetyPromptForm : Form
             Margin = new Padding(0, 0, 0, (int)(10 * dpiScaling)),
         };
 
-        // Cancel button
-        _cancelButton = new Button
-        {
-            Text = "Cancel",
-            DialogResult = DialogResult.Cancel,
-            AutoSize = true,
-            Anchor = AnchorStyles.Top,
-            Margin = new Padding(0),
-            Padding = new Padding(
-                (int)(10 * dpiScaling),
-                (int)(4 * dpiScaling),
-                (int)(10 * dpiScaling),
-                (int)(4 * dpiScaling)
-            ),
-        };
-
         // Add controls to table layout
         _tableLayout.Controls.Add(_messageLabel, 0, 0);
         _tableLayout.Controls.Add(_progressBar, 0, 1);
-        _tableLayout.Controls.Add(_cancelButton, 0, 2);
 
         Controls.Add(_tableLayout);
-
-        // Set cancel button as cancel button for the form
-        CancelButton = _cancelButton;
 
         ResumeLayout(false);
         PerformLayout();

@@ -766,9 +766,10 @@ public class RunCommand : ICommand
 
         Process:
         1. Analyze the current screenshot and zoom state
-        2. Navigate using zoom tools to target the area you need to interact with
-        3. Once properly positioned and zoomed in, perform actions (click, type, key press)
-        4. Continue until the task is complete
+        2. Verbally state what you see, what your immediate goal is, and what you intend to do next.
+        3. Navigate using zoom tools to target the area you need to interact with
+        4. Once properly positioned and zoomed in, perform actions (click, type, key press)
+        5. Continue until the task is complete
 
         If you believe the task is complete or cannot be completed, respond with a message explaining the outcome without calling any tools.
 
