@@ -32,8 +32,8 @@ public partial class SafetyRectangleForm : Form
         StartPosition = FormStartPosition.Manual;
         TopMost = true;
         ShowInTaskbar = false;
-        BackColor = Color.Lime; // Will be made transparent
-        TransparencyKey = Color.Lime;
+        BackColor = _showCrosshair ? Color.White : Color.Magenta;
+        Opacity = 0.5; // 50% opacity
 
         // Ensure no control box or minimize/maximize buttons
         ControlBox = false;
@@ -63,25 +63,10 @@ public partial class SafetyRectangleForm : Form
     {
         base.OnPaint(e);
 
-        var graphics = e.Graphics;
-
-        // Create halftone pattern brush
-        var halftoneColor = _showCrosshair ? Color.White : Color.Magenta;
-        using (
-            var hatchBrush = new System.Drawing.Drawing2D.HatchBrush(
-                System.Drawing.Drawing2D.HatchStyle.Percent50,
-                halftoneColor,
-                Color.Lime
-            )
-        )
-        {
-            // Fill the entire client area with halftone pattern
-            graphics.FillRectangle(hatchBrush, ClientRectangle);
-        }
-
         // Draw crosshair if enabled
         if (_showCrosshair)
         {
+            var graphics = e.Graphics;
             using (var crosshairBrush = new SolidBrush(Color.Magenta))
             {
                 // Calculate crosshair position at center of rectangle
