@@ -329,3 +329,9 @@ The tools we offer to OpenAI are all stateless; it requires OpenAI to track the 
     - [x] Add `computerUse` section to `config.jsonc` with optional `enable` property that defaults to false. Computer use tool is available only when an OpenAI key is present AND enable is true.
     - [x] The MCP response from `use_computer` is the final content of the output text file which includes the log of the OpenAI interactions.
     - *🤖 Implemented complete MCP integration by: 1) Adding computerUse config section to Config interface and config.jsonc with enable defaulting to false, 2) Added conditional use_computer tool that only appears when OpenAI key is present AND computerUse.enable is true, 3) Tool creates temporary prompt/output files, calls ComputerUse.exe run with proper arguments including configFile/promptFile/storageFolder/outputFile, 4) Returns final output file content along with command execution status. The tool includes strong warning about danger and requirement for user confirmation.*
+
+# Phase - Bug fixes and tweaks
+
+- [ ] `SafetyRectangleForm`: This currently fills solid magenta. Instead, do a 50% halftone pattern of lime (our transparency color) and solid magenta. This will will us see through the window to what's behind. Remove the blinking behavior, because now we can see directly though.
+
+- [ ] Eliminate `SafetyCrosshairForm`. Instead, add a `bool crosshair` ctor parameter to `SafetyRectangleForm`. When true, change the halftone pattern from magenta to white, and draw the crosshair (in the same way `SafetyCrosshairForm` did) in magenta in the center of the rectangle. Replace usages of `SafetyCrosshairForm` with `SafetyRectangleForm`.
