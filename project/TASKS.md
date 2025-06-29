@@ -340,3 +340,5 @@ The tools we offer to OpenAI are all stateless; it requires OpenAI to track the 
 
 - [x] I changed my mind about the halftone pattern. Go back to drawing solid color (magenta or white based on crosshair flag) but set the form Opacity to 50%.
     - *🤖 Replaced halftone pattern with solid BackColor (white for crosshair, magenta for rectangle) and set form Opacity to 0.5. Simplified OnPaint method to only handle crosshair drawing since solid background is now handled by the form's BackColor property.*
+
+- [ ] `SafetyRectangleForm`: Windows won't let us draw over the taskbar or start menu unless our window is fullscreen. Always set the physical form boundary to fullscreen, then use a transparency key color and draw that color in the background, with the white/magenta rectangle drawn on top of that.
