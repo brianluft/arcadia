@@ -323,13 +323,6 @@ The tools we offer to OpenAI are all stateless; it requires OpenAI to track the 
 - [x] Feedback cycle: Add a one second delay after each mouse_click, key_press, and type command before we take the screenshot for the next iteration, so we don't miss any slightly delayed reaction to our action.
     - *🤖 Refactored the delay logic in RunComputerUseLoopAsync method to only apply the 1-second delay after screen-changing actions (mouse_click, key_press, type) rather than after all tool calls. Zoom operations now execute without delay since they only change internal state, not the actual screen content.*
 
-# Phase - MCP Integration
-
-- [x] Add `use_computer` tool. Takes a prompt (tell the client to include extensive, precise details because GPT doesn't have any other context) and calls our `ComputerUse.exe run ...`. In the tool prompt doc, tell the MCP client only to use `use_computer` if explicitly instructed by the user because of the danger involved, and that the user will be prompted for confirmation.
-    - [x] Add `computerUse` section to `config.jsonc` with optional `enable` property that defaults to false. Computer use tool is available only when an OpenAI key is present AND enable is true.
-    - [x] The MCP response from `use_computer` is the final content of the output text file which includes the log of the OpenAI interactions.
-    - *🤖 Implemented complete MCP integration by: 1) Adding computerUse config section to Config interface and config.jsonc with enable defaulting to false, 2) Added conditional use_computer tool that only appears when OpenAI key is present AND computerUse.enable is true, 3) Tool creates temporary prompt/output files, calls ComputerUse.exe run with proper arguments including configFile/promptFile/storageFolder/outputFile, 4) Returns final output file content along with command execution status. The tool includes strong warning about danger and requirement for user confirmation.*
-
 # Phase - Bug fixes and tweaks
 
 - [x] `SafetyRectangleForm`: This currently fills solid magenta. Instead, do a 50% halftone pattern of lime (our transparency color) and solid magenta. This will will us see through the window to what's behind. Remove the blinking behavior, because now we can see directly though.
@@ -342,3 +335,15 @@ The tools we offer to OpenAI are all stateless; it requires OpenAI to track the 
     - *🤖 Replaced halftone pattern with solid BackColor (white for crosshair, magenta for rectangle) and set form Opacity to 0.5. Simplified OnPaint method to only handle crosshair drawing since solid background is now handled by the form's BackColor property.*
 
 - [x] `SafetyRectangleForm`: Windows won't let us draw over the taskbar or start menu unless our window is fullscreen. Always set the physical form boundary to fullscreen, then use a transparency key color and draw that color in the background, with the white/magenta rectangle drawn on top of that.
+
+# Phase - MCP Integration
+
+- [x] Add `use_computer` tool. Takes a prompt (tell the client to include extensive, precise details because GPT doesn't have any other context) and calls our `ComputerUse.exe run ...`. In the tool prompt doc, tell the MCP client only to use `use_computer` if explicitly instructed by the user because of the danger involved, and that the user will be prompted for confirmation.
+    - [x] Add `computerUse` section to `config.jsonc` with optional `enable` property that defaults to false. Computer use tool is available only when an OpenAI key is present AND enable is true.
+    - [x] The MCP response from `use_computer` is the final content of the output text file which includes the log of the OpenAI interactions.
+    - *🤖 Implemented complete MCP integration by: 1) Adding computerUse config section to Config interface and config.jsonc with enable defaulting to false, 2) Added conditional use_computer tool that only appears when OpenAI key is present AND computerUse.enable is true, 3) Tool creates temporary prompt/output files, calls ComputerUse.exe run with proper arguments including configFile/promptFile/storageFolder/outputFile, 4) Returns final output file content along with command execution status. The tool includes strong warning about danger and requirement for user confirmation.*
+
+- [ ] Update docs
+    - `.github\README.md`
+    - `server\INSTALLING.html`
+    - `.cursor\rules\global.mdc`
