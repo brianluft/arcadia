@@ -9,8 +9,11 @@ This is Arcadia, an MCP server in Node.js providing helpful tools for Windows us
 Arcadia is a comprehensive MCP (Model Context Protocol) server that enables Cursor AI to execute bash commands on Windows systems. Key components:
 • **MCP Server**: TypeScript-based server using `@modelcontextprotocol/sdk` with stdio transport
 • **Core Tools**: `run_bash_command` (executes bash commands with timeout/environment control) and `read_output` (retrieves paginated command output)
+• **AI Computer Use**: Experimental .NET WinForms application enabling AI to control desktop via screenshots, mouse clicks, and keyboard input with comprehensive safety features
+• **Image Analysis**: OpenAI GPT-4o integration for analyzing images, describing contents, and transcribing text
+• **Database Tools**: SQL Server and SQLite connectivity for schema exploration and query execution
 • **Storage System**: Timestamped file storage for command outputs with unique ID generation
-• **Configuration**: JSON-based config system for bash path, storage directory, and other settings
+• **Configuration**: JSONC-based config system for bash path, storage directory, API keys, and feature toggles
 • **Build System**: Local Node.js installation, TypeScript compilation, and cross-platform (x64/arm64) distribution
 • **Testing**: Comprehensive test suite with both unit tests (Jest) and MCP client integration tests
 • **CI/CD**: GitHub Actions workflow for automated building and publishing of release artifacts
