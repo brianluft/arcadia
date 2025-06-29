@@ -26,6 +26,16 @@
   - Automatic output paging prevents long query results from overwhelming the model's context
   - Configure SQL Server connections in `config.jsonc` under the `connections` section
 
+- **AI Computer Use** ⚠️ **Experimental Feature**
+  - MCP tool: `use_computer`
+  - Allows the AI to take control of your computer to perform tasks by taking screenshots, clicking, and typing
+  - Includes comprehensive safety features with user confirmation prompts and visual feedback
+  - Built-in screenshot analysis with intelligent zooming and grid-based navigation
+  - Supports mouse clicks, keyboard input, and automated task completion
+  - **Requires explicit user consent** - the tool will only appear when enabled in configuration
+  - **Safety Warning**: This feature allows AI to control your computer. Use with caution and only when you can supervise the process
+  - Requires an OpenAI API key and must be explicitly enabled in `config.jsonc` with `computerUse.enable: true`
+
 - **Real-time log monitoring**
   - `logs.bat` tool for viewing active command execution logs. The logs don't appear "live" inside Cursor, so use this tool in a separate terminal window to view the logs as they happen.
 

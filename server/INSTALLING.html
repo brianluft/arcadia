@@ -203,6 +203,71 @@
             <p>Restart Cursor after updating the configuration to enable the database tools with your connections.</p>
         </div>
 
+        <h2>🖱️ AI Computer Use Feature (Experimental)</h2>
+        <div class="highlight">
+            <strong>⚠️ Safety Warning:</strong> This feature allows AI to control your computer by taking screenshots, clicking, and typing. Only enable this feature if you understand the risks and can supervise the AI's actions. The AI will ask for confirmation before each action, but use extreme caution.
+        </div>
+        <p>Arcadia includes an experimental computer use feature that allows the AI to interact with your desktop to complete tasks. This powerful feature requires explicit configuration and consent.</p>
+        
+        <div class="step">
+            <h3><span class="step-number">1</span>Prerequisites</h3>
+            <p>The computer use feature requires:</p>
+            <ul>
+                <li>An OpenAI API key (same as image analysis feature)</li>
+                <li>.NET 9 runtime (included with recent Windows updates)</li>
+                <li>Administrator consent for the first-time security prompt</li>
+            </ul>
+        </div>
+
+        <div class="step">
+            <h3><span class="step-number">2</span>Enable Computer Use</h3>
+            <p>Edit the <code>config.jsonc</code> file in your Arcadia installation directory and enable computer use:</p>
+            <pre>{
+  ...
+  "apiKeys": {
+    "openai": "your-openai-api-key-here"
+  },
+  "computerUse": {
+    "enable": true
+  }
+  ...
+}</pre>
+            <div class="highlight">
+                <strong>🔒 Security Note:</strong> The computer use tool will only appear when both an OpenAI API key is configured AND <code>computerUse.enable</code> is explicitly set to <code>true</code>. This double-consent mechanism helps prevent accidental activation.
+            </div>
+        </div>
+
+        <div class="step">
+            <h3><span class="step-number">3</span>Using Computer Use</h3>
+            <p>When enabled, you can ask the AI to perform desktop tasks like:</p>
+            <ul>
+                <li>Opening applications and navigating menus</li>
+                <li>Filling out forms and entering text</li>
+                <li>Taking and analyzing screenshots</li>
+                <li>Performing multi-step workflows</li>
+            </ul>
+            <div class="highlight">
+                <strong>💡 How it works:</strong> The AI will show you a confirmation dialog before each action (screenshot, click, or keystroke) with a countdown timer. You can cancel any action by clicking "Cancel" or closing the dialog. The AI uses an intelligent zooming system to precisely target interface elements.
+            </div>
+        </div>
+
+        <div class="step">
+            <h3><span class="step-number">4</span>Safety Features</h3>
+            <p>The computer use feature includes multiple safety mechanisms:</p>
+            <ul>
+                <li><strong>Confirmation Dialogs:</strong> Every action requires user approval with timeout</li>
+                <li><strong>Visual Feedback:</strong> Target areas are highlighted before clicking</li>
+                <li><strong>Action Logging:</strong> All AI actions are logged for review</li>
+                <li><strong>Supervised Execution:</strong> A status window shows what the AI is doing</li>
+                <li><strong>Emergency Stop:</strong> Click "Stop" at any time to terminate AI control</li>
+            </ul>
+        </div>
+
+        <div class="step">
+            <h3><span class="step-number">5</span>Restart Cursor</h3>
+            <p>Restart Cursor after updating the configuration to enable the computer use feature.</p>
+        </div>
+
         <h2>📋 Viewing Active Logs</h2>
         <p>Arcadia includes a convenient log viewer that displays real-time activity from MCP server operations.</p>
         

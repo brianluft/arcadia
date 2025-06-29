@@ -343,7 +343,8 @@ The tools we offer to OpenAI are all stateless; it requires OpenAI to track the 
     - [x] The MCP response from `use_computer` is the final content of the output text file which includes the log of the OpenAI interactions.
     - *🤖 Implemented complete MCP integration by: 1) Adding computerUse config section to Config interface and config.jsonc with enable defaulting to false, 2) Added conditional use_computer tool that only appears when OpenAI key is present AND computerUse.enable is true, 3) Tool creates temporary prompt/output files, calls ComputerUse.exe run with proper arguments including configFile/promptFile/storageFolder/outputFile, 4) Returns final output file content along with command execution status. The tool includes strong warning about danger and requirement for user confirmation.*
 
-- [ ] Update docs
+- [x] Update docs
     - `.github\README.md`
     - `server\INSTALLING.html`
     - `.cursor\rules\global.mdc`
+    - *🤖 Updated all three documentation files to include comprehensive information about the new AI Computer Use feature: Added feature description with safety warnings to README.md, created detailed installation and configuration section in INSTALLING.html with step-by-step setup instructions, and enhanced project summary in global.mdc to include computer use alongside other key components like image analysis and database tools.*
