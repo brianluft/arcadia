@@ -1,53 +1,19 @@
-using System;
-using System.Drawing;
-using System.Windows.Forms;
-
 namespace ComputerUse;
 
 public class SafetyManager
 {
     public void ConfirmScreenshot(Rectangle rectangle)
     {
-        SafetyRectangleForm? rectangleForm = null;
-        try
+        using SafetyRectangleForm rectangleForm = new(rectangle);
+
+        using System.Windows.Forms.Timer timer = new() { Interval = 1000, Enabled = true };
+        timer.Tick += delegate
         {
-            // Check if this is a full-screen screenshot
-            var primaryScreen = Screen.PrimaryScreen;
-            bool isFullScreen = rectangle == primaryScreen?.Bounds;
+            rectangleForm.Close();
+            timer.Enabled = false;
+        };
 
-            // Show rectangle form only if not full-screen
-            if (!isFullScreen)
-            {
-                rectangleForm = new SafetyRectangleForm(rectangle);
-                rectangleForm.Show();
-            }
-
-            // Create prompt message
-            string message = isFullScreen
-                ? "AI is about to take a full-screen screenshot."
-                : $"AI is about to take a screenshot of region:\nX: {rectangle.X}, Y: {rectangle.Y}\nWidth: {rectangle.Width}, Height: {rectangle.Height}";
-
-            // Show prompt form with 2 second countdown
-            using (var promptForm = new SafetyPromptForm(message, 2))
-            {
-                // Position prompt near target rectangle but on-screen
-                if (!isFullScreen)
-                {
-                    PositionFormNearRectangle(promptForm, rectangle);
-                }
-
-                var result = promptForm.ShowDialog();
-                if (result != DialogResult.OK)
-                {
-                    throw new OperationCanceledException("Screenshot operation was canceled by user.");
-                }
-            }
-        }
-        finally
-        {
-            rectangleForm?.Close();
-            rectangleForm?.Dispose();
-        }
+        rectangleForm.ShowDialog();
     }
 
     public void ConfirmClick(Point point)
@@ -63,16 +29,14 @@ public class SafetyManager
             string message = $"AI is about to click at position:\nX: {point.X}, Y: {point.Y}";
 
             // Show prompt form with 5 second countdown
-            using (var promptForm = new SafetyPromptForm(message, 5))
-            {
-                // Position prompt near crosshair form bounds, not just the target point
-                PositionFormNearRectangle(promptForm, crosshairForm.Bounds);
+            using var promptForm = new SafetyPromptForm(message, 3);
+            // Position prompt near crosshair form bounds, not just the target point
+            PositionFormNearRectangle(promptForm, crosshairForm.Bounds);
 
-                var result = promptForm.ShowDialog();
-                if (result != DialogResult.OK)
-                {
-                    throw new OperationCanceledException("Click operation was canceled by user.");
-                }
+            var result = promptForm.ShowDialog();
+            if (result != DialogResult.OK)
+            {
+                throw new OperationCanceledException("Click operation was canceled by user.");
             }
         }
         finally
@@ -88,13 +52,11 @@ public class SafetyManager
         string message = $"AI is about to type the following text:\n\"{text}\"";
 
         // Show prompt form with 5 second countdown, centered on screen
-        using (var promptForm = new SafetyPromptForm(message, 5))
+        using var promptForm = new SafetyPromptForm(message, 3);
+        var result = promptForm.ShowDialog();
+        if (result != DialogResult.OK)
         {
-            var result = promptForm.ShowDialog();
-            if (result != DialogResult.OK)
-            {
-                throw new OperationCanceledException("Type operation was canceled by user.");
-            }
+            throw new OperationCanceledException("Type operation was canceled by user.");
         }
     }
 
@@ -104,13 +66,11 @@ public class SafetyManager
         string message = $"AI is about to press the following key combination:\n{keyDescription}";
 
         // Show prompt form with 5 second countdown, centered on screen
-        using (var promptForm = new SafetyPromptForm(message, 5))
+        using var promptForm = new SafetyPromptForm(message, 3);
+        var result = promptForm.ShowDialog();
+        if (result != DialogResult.OK)
         {
-            var result = promptForm.ShowDialog();
-            if (result != DialogResult.OK)
-            {
-                throw new OperationCanceledException("Key press operation was canceled by user.");
-            }
+            throw new OperationCanceledException("Key press operation was canceled by user.");
         }
     }
 
