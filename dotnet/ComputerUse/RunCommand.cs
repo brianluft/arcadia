@@ -168,11 +168,27 @@ public class RunCommand : ICommand
                 messages.Add(contextMessage);
 
                 // Log the user prompt immediately
+                var unfocusedWindowsLog =
+                    unfocusedWindows.Count > 0
+                        ? string.Join(
+                            "\n    ",
+                            unfocusedWindows.Select(w =>
+                                $"• {w.Title} (Class: {w.ClassName}, Process: {w.ProcessImageName})"
+                            )
+                        )
+                        : "None";
+
+                var focusedWindowLog =
+                    focusedWindow != null
+                        ? $"{focusedWindow.Title} (Class: {focusedWindow.ClassName}, Process: {focusedWindow.ProcessImageName})"
+                        : "None";
+
                 await WriteLogAsync(
                     $"=== Iteration {iteration} - User Prompt ===",
                     $"Time: {DateTime.Now:yyyy-MM-dd HH:mm:ss}",
-                    $"Focused Window: {focusedWindow?.Title ?? "None"}",
-                    $"Unfocused Windows: {string.Join(", ", unfocusedWindows.Select(w => w.Title))}",
+                    $"Focused Window: {focusedWindowLog}",
+                    $"Unfocused Windows:",
+                    $"    {unfocusedWindowsLog}",
                     $"Screenshot: {primaryScreenshot.Name}",
                     ""
                 );
@@ -274,8 +290,34 @@ public class RunCommand : ICommand
         var contextBuilder = new StringBuilder();
         contextBuilder.AppendLine($"Goal: {promptText}");
         contextBuilder.AppendLine($"Current Time: {DateTime.Now:yyyy-MM-dd HH:mm:ss}");
-        contextBuilder.AppendLine($"Focused Window: {focusedWindow?.Title ?? "None"}");
-        contextBuilder.AppendLine($"Other Windows: {string.Join(", ", unfocusedWindows.Select(w => w.Title))}");
+
+        // Format focused window information
+        if (focusedWindow != null)
+        {
+            contextBuilder.AppendLine(
+                $"Focused Window: {focusedWindow.Title} (Class: {focusedWindow.ClassName}, Process: {focusedWindow.ProcessImageName})"
+            );
+        }
+        else
+        {
+            contextBuilder.AppendLine("Focused Window: None");
+        }
+
+        // Format unfocused windows as bullet points
+        contextBuilder.AppendLine("Other Windows:");
+        if (unfocusedWindows.Count > 0)
+        {
+            foreach (var window in unfocusedWindows)
+            {
+                contextBuilder.AppendLine(
+                    $"  • {window.Title} (Class: {window.ClassName}, Process: {window.ProcessImageName})"
+                );
+            }
+        }
+        else
+        {
+            contextBuilder.AppendLine("  None");
+        }
         contextBuilder.AppendLine();
 
         // Add current zoom state information
