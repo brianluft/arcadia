@@ -28,6 +28,7 @@ public static class Program
             services.AddSingleton<MouseUse>();
             services.AddSingleton<KeyboardUse>();
             services.AddSingleton<WindowWalker>();
+            services.AddSingleton<AccessibilityTreeWalker>();
             services.AddTransient<MainForm>();
 
             // Build service provider
@@ -335,9 +336,17 @@ public static class Program
         var mouseUse = _serviceProvider!.GetRequiredService<MouseUse>();
         var keyboardUse = _serviceProvider!.GetRequiredService<KeyboardUse>();
         var windowWalker = _serviceProvider!.GetRequiredService<WindowWalker>();
+        var accessibilityTreeWalker = _serviceProvider!.GetRequiredService<AccessibilityTreeWalker>();
         var statusReporter = _serviceProvider!.GetRequiredService<StatusReporter>();
 
-        var command = new RunCommand(screenUse, mouseUse, keyboardUse, windowWalker, statusReporter);
+        var command = new RunCommand(
+            screenUse,
+            mouseUse,
+            keyboardUse,
+            windowWalker,
+            accessibilityTreeWalker,
+            statusReporter
+        );
 
         for (int i = 1; i < args.Length; i++)
         {

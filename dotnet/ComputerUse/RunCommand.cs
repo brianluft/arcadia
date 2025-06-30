@@ -13,6 +13,7 @@ public class RunCommand : ICommand
     private readonly MouseUse _mouseUse;
     private readonly KeyboardUse _keyboardUse;
     private readonly WindowWalker _windowWalker;
+    private readonly AccessibilityTreeWalker _accessibilityTreeWalker;
     private readonly StatusReporter _statusReporter;
 
     // Internal zoom state - this replaces the AI-visible zoom path concept
@@ -28,6 +29,7 @@ public class RunCommand : ICommand
         MouseUse mouseUse,
         KeyboardUse keyboardUse,
         WindowWalker windowWalker,
+        AccessibilityTreeWalker accessibilityTreeWalker,
         StatusReporter statusReporter
     )
     {
@@ -35,6 +37,7 @@ public class RunCommand : ICommand
         _mouseUse = mouseUse;
         _keyboardUse = keyboardUse;
         _windowWalker = windowWalker;
+        _accessibilityTreeWalker = accessibilityTreeWalker;
         _statusReporter = statusReporter;
     }
 
@@ -163,6 +166,7 @@ public class RunCommand : ICommand
                     focusedWindow,
                     unfocusedWindows,
                     _currentZoomPath,
+                    _accessibilityTreeWalker,
                     initialScreenshots.Overview
                 );
                 messages.Add(contextMessage);
@@ -284,6 +288,7 @@ public class RunCommand : ICommand
         WindowInfo? focusedWindow,
         List<WindowInfo> unfocusedWindows,
         List<Coord> currentZoomPath,
+        AccessibilityTreeWalker accessibilityTreeWalker,
         FileInfo? overviewScreenshot = null
     )
     {
@@ -319,6 +324,22 @@ public class RunCommand : ICommand
             contextBuilder.AppendLine("  None");
         }
         contextBuilder.AppendLine();
+
+        // Add accessibility tree information for the focused window
+        if (focusedWindow != null)
+        {
+            try
+            {
+                var accessibilityTree = accessibilityTreeWalker.GetAccessibilityTree(focusedWindow.Handle);
+                contextBuilder.AppendLine(accessibilityTree);
+                contextBuilder.AppendLine();
+            }
+            catch (Exception ex)
+            {
+                contextBuilder.AppendLine($"• Error getting accessibility tree: {ex.Message}");
+                contextBuilder.AppendLine();
+            }
+        }
 
         // Add current zoom state information
         if (currentZoomPath.Count == 0)
@@ -775,7 +796,8 @@ public class RunCommand : ICommand
         1. A goal or task to accomplish
         2. A screenshot of the current desktop state with your current zoom level
         3. Information about currently open windows and your current zoom state
-        4. A set of tools you can use to interact with the computer
+        4. An accessibility tree showing UI elements for the focused window (when available)
+        5. A set of tools you can use to interact with the computer
 
         Your tools are:
         - zoom_in: Zoom into a specific grid coordinate to get a closer view
@@ -787,6 +809,15 @@ public class RunCommand : ICommand
         - type: Type text into the currently focused input
 
         The screenshots have a grid overlay with coordinates. Each grid cell is labeled with a coordinate like A1, B2, etc.
+
+        ACCESSIBILITY TREE:
+        - You may receive an accessibility tree showing UI elements in the focused window
+        - This tree lists buttons, text fields, menus, and other interactive elements
+        - Elements include their names, types, and zoom paths for clicking (when available)
+        - Use this information to identify clickable targets more precisely
+        - IMPORTANT: Some modern applications don't expose detailed accessibility information
+        - When accessibility info is limited, rely on visual analysis of the screenshot
+        - Zoom paths in the accessibility tree show the exact coordinates to click specific elements
 
         ZOOM STATE MANAGEMENT:
         - You maintain an internal zoom state that persists across interactions
