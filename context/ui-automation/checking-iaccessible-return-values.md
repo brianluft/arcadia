@@ -1,0 +1,36 @@
+# Checking IAccessible Return Values
+
+- 2020-08-19
+
+Feedback
+
+## In this article
+
+Client developers should not rely on the Component Object Model (COM)
+macros
+[**SUCCEEDED**](https://learn.microsoft.com/en-us/windows/desktop/api/winerror/nf-winerror-succeeded)
+and
+[**FAILED**](https://learn.microsoft.com/en-us/windows/desktop/api/winerror/nf-winerror-failed)
+to test
+[**IAccessible**](https://learn.microsoft.com/en-us/windows/desktop/api/oleacc/nn-oleacc-iaccessible)
+return values, because values other than S_OK are considered a success.
+For example, a method can return S_FALSE, which is considered a success
+by the **SUCCEEDED** macro, but still receive a **NULL** pointer in an
+output parameter.
+
+Client developers must guard against the possibility that some servers
+return error codes other than the documented values. To be safe, you
+must ensure that all the output parameters contain valid information and
+meet the following criteria:
+
+- All pointers are non-**NULL**.
+- The **vt** member of any
+  [VARIANT](https://learn.microsoft.com/en-us/windows/win32/api/oaidl/ns-oaidl-variant)
+  structure is not equal to VT_EMPTY.
+
+ 
+
+ 
+
+------------------------------------------------------------------------
+

@@ -1,0 +1,33 @@
+# C/C++ Developer's Guide
+
+- 2020-08-19
+
+Feedback
+
+## In this article
+
+This section provides information about how Microsoft Active
+Accessibility works from the perspective of a C or C++ application
+developer. It covers issues specific to client and server developers.
+
+Note that a *client* is an accessibility aid or other application that
+uses Microsoft Active Accessibility to obtain information about user
+interface elements. A *server* is an application that uses Microsoft
+Active Accessibility to provide information about user interface
+elements.
+
+## In this section
+
+- [Active Accessibility User Interface
+  Services](active-accessibility-user-interface-services-dev-guide.md)
+
+Note
+
+Active Accessibility Text Services is deprecated. Please see [Microsoft
+Windows Text Services
+Framework](https://learn.microsoft.com/en-us/windows/win32/tsf/text-services-framework)
+for more information on advanced text input and natural language
+technologies.
+
+------------------------------------------------------------------------
+
