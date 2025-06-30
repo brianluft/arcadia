@@ -348,3 +348,14 @@ The tools we offer to OpenAI are all stateless; it requires OpenAI to track the 
     - `server\INSTALLING.html`
     - `.cursor\rules\global.mdc`
     - *🤖 Updated all three documentation files to include comprehensive information about the new AI Computer Use feature: Added feature description with safety warnings to README.md, created detailed installation and configuration section in INSTALLING.html with step-by-step setup instructions, and enhanced project summary in global.mdc to include computer use alongside other key components like image analysis and database tools.*
+
+# Phase - Improve context provided to GPT
+
+We provide up-to-date text details in each prompt we provide to GPT. Let's improve that to give more info.
+UI Automation API docs are in your codebase search and in `context/ui-automation/`.
+
+- [ ] in `ZoomPath`, create `public static ForTarget(Rectangle)`. The `Rectangle` is in screen coordinates. This will generate the necessary zoom path such that the center of the zoomed-in grid cell is inside the provided rectangle. For instance, if the given rectangle is the bounds of a button, then this provides the zoom path necessary to click somewhere on that button. Provide the shortest zoom path that makes it anywhere inside the provided rectangle.
+
+- [ ] Re: list of focused and unfocused windows, as provided by `WindowWalker`. Currently this is a comma-separated list. Reformat so it's a bullet point list, one window per line, with: the window title, the window class string, the image name of the associated process.
+
+- [ ] Create `AccessibilityTreeWalker` using "UI Automation" API to retrieve a tree of user-visible sub-windows for a given top-level `HWND` (`IntPtr`). Use it to provide information about the focused window in the context. It will be a Markdown list with indenting for each level forming the tree. For each visible sub-window, provide the window text, whatever info we get from UI Automation about the type of element, and the zoom path necessary to click on that sub-window (via `ZoomPath.ForTarget`). Explain in the system prompt what the AI should expect, and that it's easier to click on sub-windows using provided paths, but that modern apps do not expose sub-windows so visual approaches may be necessary.
