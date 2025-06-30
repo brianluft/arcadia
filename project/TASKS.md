@@ -354,7 +354,8 @@ The tools we offer to OpenAI are all stateless; it requires OpenAI to track the 
 We provide up-to-date text details in each prompt we provide to GPT. Let's improve that to give more info.
 UI Automation API docs are in your codebase search and in `context/ui-automation/`.
 
-- [ ] in `ZoomPath`, create `public static ForTarget(Rectangle)`. The `Rectangle` is in screen coordinates. This will generate the necessary zoom path such that the center of the zoomed-in grid cell is inside the provided rectangle. For instance, if the given rectangle is the bounds of a button, then this provides the zoom path necessary to click somewhere on that button. Provide the shortest zoom path that makes it anywhere inside the provided rectangle.
+- [x] in `ZoomPath`, create `public static ForTarget(Rectangle)`. The `Rectangle` is in screen coordinates. This will generate the necessary zoom path such that the center of the zoomed-in grid cell is inside the provided rectangle. For instance, if the given rectangle is the bounds of a button, then this provides the zoom path necessary to click somewhere on that button. Provide the shortest zoom path that makes it anywhere inside the provided rectangle.
+    - *🤖 Added public static ForTarget method to ZoomPath.cs that calculates target rectangle center, iteratively zooms into grid cells containing the target, and returns the shortest zoom path that places a grid cell center inside the target rectangle. Includes safety check to prevent infinite recursion and proper grid dimension calculations based on aspect ratio.*
 
 - [ ] Re: list of focused and unfocused windows, as provided by `WindowWalker`. Currently this is a comma-separated list. Reformat so it's a bullet point list, one window per line, with: the window title, the window class string, the image name of the associated process.
 
