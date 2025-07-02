@@ -89,6 +89,7 @@ public static class Program
             "key-press" => ParseKeyPressCommand(args),
             "type" => ParseTypeCommand(args),
             "get-ui-context" => ParseGetUIContextCommand(args),
+            "focus-window" => ParseFocusWindowCommand(args),
             "run" => ParseRunCommand(args),
             _ => throw new ArgumentException($"Unknown command: {command}"),
         };
@@ -417,6 +418,33 @@ public static class Program
         if (string.IsNullOrEmpty(command.OutputFile))
         {
             throw new ArgumentException("--outputFile parameter is required");
+        }
+
+        return command;
+    }
+
+    private static FocusWindowCommand ParseFocusWindowCommand(string[] args)
+    {
+        var windowWalker = _serviceProvider!.GetRequiredService<WindowWalker>();
+        var command = new FocusWindowCommand(windowWalker);
+
+        for (int i = 1; i < args.Length; i++)
+        {
+            switch (args[i])
+            {
+                case "--hwnd":
+                    if (++i >= args.Length)
+                        throw new ArgumentException("Missing --hwnd parameter value");
+                    command.Hwnd = args[i];
+                    break;
+                default:
+                    throw new ArgumentException($"Unknown parameter: {args[i]}");
+            }
+        }
+
+        if (string.IsNullOrEmpty(command.Hwnd))
+        {
+            throw new ArgumentException("--hwnd parameter is required");
         }
 
         return command;

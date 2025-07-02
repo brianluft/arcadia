@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Text;
 
 namespace ComputerUse;
@@ -13,10 +14,34 @@ public class WindowInfo
 
 public class WindowWalker
 {
+    private static bool IsComputerUseWindow(IntPtr hWnd)
+    {
+        var processImageName = GetProcessImageName(hWnd);
+        return string.Equals(processImageName, "ComputerUse.exe", StringComparison.OrdinalIgnoreCase);
+    }
+
     public WindowInfo? GetFocusedWindow()
     {
         var foregroundWindow = NativeMethods.GetForegroundWindow();
         if (foregroundWindow == IntPtr.Zero)
+            return null;
+
+        // If the foreground window is a ComputerUse window, treat the topmost non-ComputerUse window as focused
+        if (IsComputerUseWindow(foregroundWindow))
+        {
+            var unfocusedWindows = GetUnfocusedWindowsInternal(foregroundWindow, includeComputerUse: false);
+            if (unfocusedWindows.Count > 0)
+            {
+                // Return the first (topmost) non-ComputerUse window as the "focused" window
+                var topWindow = unfocusedWindows[0];
+                topWindow.IsFocused = true;
+                return topWindow;
+            }
+            return null;
+        }
+
+        // Check if this is a ComputerUse window (shouldn't happen due to above check, but be safe)
+        if (IsComputerUseWindow(foregroundWindow))
             return null;
 
         var title = GetWindowTitle(foregroundWindow);
@@ -35,8 +60,13 @@ public class WindowWalker
 
     public List<WindowInfo> GetUnfocusedWindows()
     {
-        var windows = new List<WindowInfo>();
         var foregroundWindow = NativeMethods.GetForegroundWindow();
+        return GetUnfocusedWindowsInternal(foregroundWindow, includeComputerUse: false);
+    }
+
+    private static List<WindowInfo> GetUnfocusedWindowsInternal(IntPtr foregroundWindow, bool includeComputerUse)
+    {
+        var windows = new List<WindowInfo>();
 
         NativeMethods.EnumWindows(
             (hWnd, lParam) =>
@@ -47,6 +77,10 @@ public class WindowWalker
 
                 // Skip if this is the foreground window
                 if (hWnd == foregroundWindow)
+                    return true;
+
+                // Skip ComputerUse windows unless explicitly requested
+                if (!includeComputerUse && IsComputerUseWindow(hWnd))
                     return true;
 
                 var title = GetWindowTitle(hWnd);
@@ -70,6 +104,19 @@ public class WindowWalker
         );
 
         return windows;
+    }
+
+    public bool FocusWindow(IntPtr hWnd)
+    {
+        try
+        {
+            // Bring the window to the foreground
+            return NativeMethods.SetForegroundWindow(hWnd);
+        }
+        catch
+        {
+            return false;
+        }
     }
 
     private static string GetWindowTitle(IntPtr hWnd)

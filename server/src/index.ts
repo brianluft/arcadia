@@ -209,6 +209,23 @@ server.setRequestHandler(ListToolsRequestSchema, async () => {
         required: ['goal'] as const,
       },
     } as const);
+
+    tools.push({
+      name: 'focus_window',
+      description:
+        'Bring a specific window to the foreground and focus it by its HWND number. Use the HWND numbers provided in the "Other Windows" list.',
+      inputSchema: {
+        type: 'object' as const,
+        properties: {
+          hwnd: {
+            type: 'string' as const,
+            description:
+              'The HWND (window handle) number to focus, as shown in the "Other Windows" list. Format as a string representation of the numeric handle.',
+          },
+        },
+        required: ['hwnd'] as const,
+      },
+    } as const);
   }
 
   // Add database tools
@@ -939,6 +956,49 @@ server.setRequestHandler(CallToolRequestSchema, async request => {
         };
       } catch (error) {
         throw new McpError(ErrorCode.InternalError, `Failed to use computer: ${error}`);
+      }
+
+    case 'focus_window':
+      // Only allow focus_window if computer use is enabled
+      if (!config.computerUse?.enable) {
+        throw new McpError(
+          ErrorCode.InternalError,
+          'focus_window tool requires computerUse.enable to be true in configuration'
+        );
+      }
+
+      if (!args || typeof args.hwnd !== 'string') {
+        throw new McpError(ErrorCode.InvalidParams, 'Missing or invalid hwnd parameter');
+      }
+
+      try {
+        // Construct the command to run ComputerUse.exe focus-window
+        const computerUseExe = path.join(__dirname, '..', '..', 'build', 'dotnet', 'ComputerUse.exe');
+
+        const result = await runBashCommand(
+          `"${computerUseExe}" focus-window --hwnd "${args.hwnd}"`,
+          storageDirectory,
+          30, // 30 second timeout for window focusing
+          config,
+          storageDirectory
+        );
+
+        // Build response text
+        const responseLines = [...result.output, result.status];
+        if (result.truncationMessage) {
+          responseLines.push(result.truncationMessage);
+        }
+
+        return {
+          content: [
+            {
+              type: 'text',
+              text: responseLines.join('\n'),
+            },
+          ],
+        };
+      } catch (error) {
+        throw new McpError(ErrorCode.InternalError, `Failed to focus window: ${error}`);
       }
 
     default:

@@ -38,7 +38,7 @@ public static class UIContextGenerator
             foreach (var window in unfocusedWindows)
             {
                 contextBuilder.AppendLine(
-                    $"  • {window.Title} (Class: {window.ClassName}, Process: {window.ProcessImageName})"
+                    $"  • {window.Title} (Class: {window.ClassName}, Process: {window.ProcessImageName}, HWND: {window.Handle})"
                 );
             }
         }
@@ -134,6 +134,7 @@ public static class UIContextGenerator
         );
         contextBuilder.AppendLine("- key_press: Press a key combination");
         contextBuilder.AppendLine("- type: Type text");
+        contextBuilder.AppendLine("- focus_window: Bring a specific window to the foreground using its HWND number");
         contextBuilder.AppendLine();
         contextBuilder.AppendLine("Screenshots are automatically provided after each action.");
         contextBuilder.AppendLine("If you believe the task is complete, respond without calling any tools.");
