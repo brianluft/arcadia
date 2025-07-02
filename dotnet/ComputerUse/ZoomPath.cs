@@ -66,15 +66,21 @@ public readonly record struct ZoomPath(List<Coord> Coords)
             var cellY = currentRectangle.Y + rowIndex * cellHeight;
             var cellRectangle = new Rectangle(cellX, cellY, cellWidth, cellHeight);
 
-            // Check if the target rectangle fits within this grid cell
-            if (cellRectangle.Contains(targetRectangle))
+            // Calculate the center point of this grid cell (where we would click)
+            var cellCenter = new Point(
+                cellRectangle.X + cellRectangle.Width / 2,
+                cellRectangle.Y + cellRectangle.Height / 2
+            );
+
+            // Check if the target rectangle contains the center of this grid cell
+            if (targetRectangle.Contains(cellCenter))
             {
-                // Target fits within this cell, we're done
+                // The click point (cell center) is inside the target, we're done
                 coords.Add(new Coord(rowIndex, columnIndex));
                 break;
             }
 
-            // Target doesn't fit, add this coordinate and zoom deeper
+            // Target doesn't contain the cell center, add this coordinate and zoom deeper
             coords.Add(new Coord(rowIndex, columnIndex));
             currentRectangle = cellRectangle;
 
