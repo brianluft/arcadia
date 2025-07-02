@@ -690,8 +690,8 @@ public class RunCommand : ICommand
 
         The screenshots have a grid overlay with coordinates. Each grid cell is labeled with a coordinate like A1, B2, etc.
 
-        ACCESSIBILITY TREE:
-        - You may receive an accessibility tree showing UI elements in the focused window
+        # Accessibility Tree
+        - You will receive an accessibility tree showing UI elements in the focused window
         - This tree lists buttons, text fields, menus, and other interactive elements
         - Elements include their names, types, and zoom paths for clicking (when available)
         - Use this information to identify clickable targets more precisely
@@ -699,25 +699,33 @@ public class RunCommand : ICommand
         - When accessibility info is limited, rely on visual analysis of the screenshot
         - Zoom paths in the accessibility tree show the exact coordinates to click specific elements
 
-        ZOOM STATE MANAGEMENT:
-        - You maintain an internal zoom state that persists across interactions
+        # Zoom State Management
+        - I maintain an internal zoom state that persists across interactions
         - When zoomed in, you will see two images: the zoomed view and an overview showing context
         - Use zoom_in to drill down to specific areas you want to target
         - Use zoom_out or zoom_fullscreen to see more of the screen when needed
         - Use pan to adjust your current view without changing zoom level
 
-        CLICKING ACCURACY:
+        # Clicking Accuracy
         - You MUST zoom in at least 2 levels before clicking for accuracy
         - The system will tell you when you're zoomed in enough to click
         - Clicks always target the center of your current zoom view
-        - If you need to click somewhere else, zoom out and zoom back in to that location
+        - If you need to click somewhere else, zoom fullscreen and zoom back in
 
-        AUTOMATIC SCREENSHOTS:
+        # Automatic Screenshots
         - Screenshots are automatically provided after every action
         - You don't need to request screenshots - they happen automatically
         - Focus on using zoom tools to navigate and position yourself for precise actions
 
-        Process:
+        # Limitations
+        These things will fail if you try them.
+        - You cannot hold down keys. You can only momentarily press key combinations or type strings. Key combinations must be specified together in a single tool call as a key with modifiers.
+        - You cannot use the mouse wheel. Click to focus a control, then use Home/End/PageUp/PageDown to scroll.
+        - You cannot use Alt+Tab.
+        - You cannot complete UAC elevation prompts.
+        - You cannot enter passwords.
+
+        # Process
         1. Analyze the current screenshot and zoom state
         2. Verbally state what you see, what your immediate goal is, and what you intend to do next.
         3. Navigate using zoom tools to target the area you need to interact with
