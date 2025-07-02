@@ -137,6 +137,7 @@ public class RunCommand : ICommand
             CreateMouseClickTool(),
             CreateKeyPressTool(),
             CreateTypeTool(),
+            CreateFocusWindowTool(),
         };
 
         var options = new ChatCompletionOptions();
@@ -344,6 +345,7 @@ public class RunCommand : ICommand
                 "mouse_click" => await ProcessMouseClickTool(toolCall),
                 "key_press" => await ProcessKeyPressTool(toolCall),
                 "type" => await ProcessTypeTool(toolCall),
+                "focus_window" => await ProcessFocusWindowTool(toolCall),
                 _ => $"Unknown tool: {toolCall.FunctionName}",
             };
         }
@@ -501,6 +503,32 @@ public class RunCommand : ICommand
         await Task.Run(() => _keyboardUse.Type(text));
 
         return $"Text typed: {text}";
+    }
+
+    private async Task<string> ProcessFocusWindowTool(ChatToolCall toolCall)
+    {
+        using var argsDoc = JsonDocument.Parse(toolCall.FunctionArguments);
+        var root = argsDoc.RootElement;
+
+        var hwndString = root.GetProperty("hwnd").GetString();
+        if (string.IsNullOrEmpty(hwndString))
+            throw new ArgumentException("hwnd is required");
+
+        // Parse HWND string as IntPtr
+        if (!IntPtr.TryParse(hwndString, out var hwnd))
+            throw new ArgumentException($"Invalid HWND format: {hwndString}");
+
+        // Attempt to focus the window
+        var success = await Task.Run(() => _windowWalker.FocusWindow(hwnd));
+
+        if (success)
+        {
+            return $"Successfully focused window with HWND {hwndString}";
+        }
+        else
+        {
+            return $"Failed to focus window with HWND {hwndString}. The window may no longer exist or may not be accessible.";
+        }
     }
 
     private static ChatTool CreateZoomInTool()
@@ -663,6 +691,28 @@ public class RunCommand : ICommand
                         }
                     },
                     "required": ["text"]
+                }
+                """u8.ToArray()
+            )
+        );
+    }
+
+    private static ChatTool CreateFocusWindowTool()
+    {
+        return ChatTool.CreateFunctionTool(
+            functionName: "focus_window",
+            functionDescription: "Bring a specific window to the foreground and focus it using its HWND number",
+            functionParameters: BinaryData.FromBytes(
+                """
+                {
+                    "type": "object",
+                    "properties": {
+                        "hwnd": {
+                            "type": "string",
+                            "description": "The HWND (window handle) number of the window to focus, as shown in the Other Windows list"
+                        }
+                    },
+                    "required": ["hwnd"]
                 }
                 """u8.ToArray()
             )
