@@ -123,20 +123,7 @@ public static class UIContextGenerator
         }
 
         contextBuilder.AppendLine();
-        contextBuilder.AppendLine("Please analyze the screenshot and decide what action to take next.");
-        contextBuilder.AppendLine("You can use the following tools:");
-        contextBuilder.AppendLine("- zoom_in: Zoom into a specific grid coordinate");
-        contextBuilder.AppendLine("- zoom_out: Zoom out one level");
-        contextBuilder.AppendLine("- zoom_fullscreen: Return to fullscreen view");
-        contextBuilder.AppendLine("- pan: Move the current zoom view by grid offsets");
-        contextBuilder.AppendLine(
-            "- mouse_click: Click at the center of the current zoom view (requires sufficient zoom level)"
-        );
-        contextBuilder.AppendLine("- key_press: Press a key combination");
-        contextBuilder.AppendLine("- type: Type text");
-        contextBuilder.AppendLine("- focus_window: Bring a specific window to the foreground using its HWND number");
-        contextBuilder.AppendLine();
-        contextBuilder.AppendLine("Screenshots are automatically provided after each action.");
+        contextBuilder.AppendLine("Follow the process described in the system prompt.");
         contextBuilder.AppendLine("If you believe the task is complete, respond without calling any tools.");
 
         return contextBuilder.ToString();

@@ -687,6 +687,7 @@ public class RunCommand : ICommand
         - mouse_click: Click at the center of your current zoom view (requires at least 2 zoom levels)
         - key_press: Press keyboard keys with optional modifiers (Shift, Ctrl, Alt)
         - type: Type text into the currently focused input
+        - focus_window: Bring a specific window to the foreground using its HWND number
 
         The screenshots have a grid overlay with coordinates. Each grid cell is labeled with a coordinate like A1, B2, etc.
 
@@ -721,7 +722,7 @@ public class RunCommand : ICommand
         These things will fail if you try them.
         - You cannot hold down keys. You can only momentarily press key combinations or type strings. Key combinations must be specified together in a single tool call as a key with modifiers.
         - You cannot use the mouse wheel. Click to focus a control, then use Home/End/PageUp/PageDown to scroll.
-        - You cannot use Alt+Tab.
+        - You cannot use Alt+Tab. Use the `focus_window` tool to switch to a window you want to interact with.
         - You cannot complete UAC elevation prompts.
         - You cannot enter passwords.
 
