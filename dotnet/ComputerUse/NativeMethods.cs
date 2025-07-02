@@ -142,37 +142,37 @@ internal static class NativeMethods
         // Current properties
         int get_CurrentProcessId(out int retVal);
         int get_CurrentControlType(out int retVal);
-        int get_CurrentLocalizedControlType(out string retVal);
-        int get_CurrentName(out string retVal);
-        int get_CurrentAcceleratorKey(out string retVal);
-        int get_CurrentAccessKey(out string retVal);
+        int get_CurrentLocalizedControlType([MarshalAs(UnmanagedType.BStr)] out string retVal);
+        int get_CurrentName([MarshalAs(UnmanagedType.BStr)] out string retVal);
+        int get_CurrentAcceleratorKey([MarshalAs(UnmanagedType.BStr)] out string retVal);
+        int get_CurrentAccessKey([MarshalAs(UnmanagedType.BStr)] out string retVal);
         int get_CurrentHasKeyboardFocus(out bool retVal);
         int get_CurrentIsKeyboardFocusable(out bool retVal);
         int get_CurrentIsEnabled(out bool retVal);
-        int get_CurrentAutomationId(out string retVal);
-        int get_CurrentClassName(out string retVal);
-        int get_CurrentHelpText(out string retVal);
+        int get_CurrentAutomationId([MarshalAs(UnmanagedType.BStr)] out string retVal);
+        int get_CurrentClassName([MarshalAs(UnmanagedType.BStr)] out string retVal);
+        int get_CurrentHelpText([MarshalAs(UnmanagedType.BStr)] out string retVal);
         int get_CurrentClickablePoint(out POINT retVal);
         int get_CurrentCulture(out int retVal);
         int get_CurrentIsControlElement(out bool retVal);
         int get_CurrentIsContentElement(out bool retVal);
         int get_CurrentIsPassword(out bool retVal);
         int get_CurrentNativeWindowHandle(out IntPtr retVal);
-        int get_CurrentItemType(out string retVal);
+        int get_CurrentItemType([MarshalAs(UnmanagedType.BStr)] out string retVal);
         int get_CurrentIsOffscreen(out bool retVal);
         int get_CurrentOrientation(out int retVal);
         int get_CurrentFrameworkId(out string retVal);
         int get_CurrentIsRequiredForForm(out bool retVal);
-        int get_CurrentItemStatus(out string retVal);
+        int get_CurrentItemStatus([MarshalAs(UnmanagedType.BStr)] out string retVal);
         int get_CurrentBoundingRectangle(out RECT retVal);
         int get_CurrentLabeledBy(out IntPtr retVal);
-        int get_CurrentAriaRole(out string retVal);
-        int get_CurrentAriaProperties(out string retVal);
+        int get_CurrentAriaRole([MarshalAs(UnmanagedType.BStr)] out string retVal);
+        int get_CurrentAriaProperties([MarshalAs(UnmanagedType.BStr)] out string retVal);
         int get_CurrentIsDataValidForForm(out bool retVal);
         int get_CurrentControllerFor(out IntPtr retVal);
         int get_CurrentDescribedBy(out IntPtr retVal);
         int get_CurrentFlowsTo(out IntPtr retVal);
-        int get_CurrentProviderDescription(out string retVal);
+        int get_CurrentProviderDescription([MarshalAs(UnmanagedType.BStr)] out string retVal);
 
         // More methods...
     }

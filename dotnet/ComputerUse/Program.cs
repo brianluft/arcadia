@@ -88,6 +88,7 @@ public static class Program
             "mouse-click" => ParseMouseClickCommand(args),
             "key-press" => ParseKeyPressCommand(args),
             "type" => ParseTypeCommand(args),
+            "get-ui-context" => ParseGetUIContextCommand(args),
             "run" => ParseRunCommand(args),
             _ => throw new ArgumentException($"Unknown command: {command}"),
         };
@@ -386,6 +387,37 @@ public static class Program
             throw new ArgumentException("--storageFolder parameter is required");
         if (string.IsNullOrEmpty(command.OutputFile))
             throw new ArgumentException("--outputFile parameter is required");
+
+        return command;
+    }
+
+    private static GetUIContextCommand ParseGetUIContextCommand(string[] args)
+    {
+        var screenUse = _serviceProvider!.GetRequiredService<ScreenUse>();
+        var windowWalker = _serviceProvider!.GetRequiredService<WindowWalker>();
+        var accessibilityTreeWalker = _serviceProvider!.GetRequiredService<AccessibilityTreeWalker>();
+        var statusReporter = _serviceProvider!.GetRequiredService<StatusReporter>();
+
+        var command = new GetUIContextCommand(screenUse, windowWalker, accessibilityTreeWalker, statusReporter);
+
+        for (int i = 1; i < args.Length; i++)
+        {
+            switch (args[i])
+            {
+                case "--outputFile":
+                    if (++i >= args.Length)
+                        throw new ArgumentException("Missing --outputFile parameter value");
+                    command.OutputFile = args[i];
+                    break;
+                default:
+                    throw new ArgumentException($"Unknown parameter: {args[i]}");
+            }
+        }
+
+        if (string.IsNullOrEmpty(command.OutputFile))
+        {
+            throw new ArgumentException("--outputFile parameter is required");
+        }
 
         return command;
     }
