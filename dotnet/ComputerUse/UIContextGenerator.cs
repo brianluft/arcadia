@@ -51,7 +51,7 @@ public static class UIContextGenerator
         // Add accessibility tree information for the focused window
         if (focusedWindow != null)
         {
-            var accessibilityTree = accessibilityTreeWalker.GetAccessibilityTree(focusedWindow.Handle);
+            var accessibilityTree = accessibilityTreeWalker.GetAccessibilityTree(focusedWindow.Handle, currentZoomPath);
             contextBuilder.AppendLine(accessibilityTree);
             contextBuilder.AppendLine();
         }

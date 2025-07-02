@@ -14,7 +14,7 @@ public class AccessibilityTreeWalker
         _statusReporter = statusReporter;
     }
 
-    public string GetAccessibilityTree(IntPtr windowHandle)
+    public string GetAccessibilityTree(IntPtr windowHandle, List<Coord> currentZoomPath)
     {
         try
         {
@@ -25,7 +25,7 @@ public class AccessibilityTreeWalker
             var result = new StringBuilder();
             result.AppendLine("**Accessibility Tree (UI Automation):**");
 
-            WalkUITree(rootElement, result, 0, maxDepth: 4);
+            WalkUITree(rootElement, result, 0, maxDepth: 4, currentZoomPath);
             return result.ToString();
         }
         catch (Exception ex)
@@ -34,7 +34,13 @@ public class AccessibilityTreeWalker
         }
     }
 
-    private void WalkUITree(AutomationElement element, StringBuilder result, int depth, int maxDepth)
+    private void WalkUITree(
+        AutomationElement element,
+        StringBuilder result,
+        int depth,
+        int maxDepth,
+        List<Coord> currentZoomPath
+    )
     {
         if (element == null || depth > maxDepth)
             return;
@@ -85,12 +91,11 @@ public class AccessibilityTreeWalker
                     var screenSize = Screen.PrimaryScreen?.Bounds.Size ?? Size.Empty;
                     if (!screenSize.IsEmpty)
                     {
-                        var zoomPath = ZoomPath.ForTarget(screenRect, screenSize);
-                        if (zoomPath.Coords.Count > 0)
+                        var absoluteZoomPath = ZoomPath.ForTarget(screenRect, screenSize);
+                        if (absoluteZoomPath.Coords.Count > 0)
                         {
-                            result.AppendLine(
-                                $"{indent}  📍 Zoom path: {string.Join(",", zoomPath.Coords.Select(c => c.ToString()))}"
-                            );
+                            var relativeZoomSteps = ZoomPath.GetRelativeZoomSteps(currentZoomPath, absoluteZoomPath);
+                            result.AppendLine($"{indent}  📍 Zoom steps: {relativeZoomSteps}");
                         }
                     }
                 }
@@ -108,7 +113,7 @@ public class AccessibilityTreeWalker
                 var child = walker.GetFirstChild(element);
                 while (child != null)
                 {
-                    WalkUITree(child, result, depth + 1, maxDepth);
+                    WalkUITree(child, result, depth + 1, maxDepth, currentZoomPath);
                     child = walker.GetNextSibling(child);
                 }
             }

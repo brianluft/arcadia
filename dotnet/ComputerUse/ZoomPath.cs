@@ -87,4 +87,54 @@ public readonly record struct ZoomPath(List<Coord> Coords)
 
         return new ZoomPath(coords);
     }
+
+    /// <summary>
+    /// Checks if this zoom path is a prefix of another zoom path.
+    /// </summary>
+    /// <param name="other">The other zoom path to compare against</param>
+    /// <returns>True if this zoom path is a prefix of the other</returns>
+    public bool IsPrefixOf(ZoomPath other)
+    {
+        if (Coords.Count > other.Coords.Count)
+            return false;
+
+        for (int i = 0; i < Coords.Count; i++)
+        {
+            if (!Coords[i].Equals(other.Coords[i]))
+                return false;
+        }
+
+        return true;
+    }
+
+    /// <summary>
+    /// Gets the zoom path steps needed to navigate from the current zoom state to reach a target zoom path.
+    /// If the current path is a prefix of the target, returns the suffix (remaining steps).
+    /// If not a prefix, returns "zoom_fullscreen" followed by the full target path.
+    /// </summary>
+    /// <param name="currentZoomPath">The current zoom state</param>
+    /// <param name="targetZoomPath">The target zoom path (absolute from fullscreen)</param>
+    /// <returns>String describing the steps needed to reach the target</returns>
+    public static string GetRelativeZoomSteps(List<Coord> currentZoomPath, ZoomPath targetZoomPath)
+    {
+        var currentPath = new ZoomPath(currentZoomPath);
+
+        if (currentPath.IsPrefixOf(targetZoomPath))
+        {
+            // Current is a prefix, return the suffix (remaining steps)
+            var remainingSteps = targetZoomPath.Coords.Skip(currentZoomPath.Count).ToList();
+            if (remainingSteps.Count == 0)
+                return "already at target location";
+
+            return string.Join(",", remainingSteps.Select(c => c.ToString()));
+        }
+        else
+        {
+            // Not a prefix, need to go fullscreen first
+            if (targetZoomPath.Coords.Count == 0)
+                return "zoom_fullscreen";
+
+            return $"zoom_fullscreen then {string.Join(",", targetZoomPath.Coords.Select(c => c.ToString()))}";
+        }
+    }
 }
