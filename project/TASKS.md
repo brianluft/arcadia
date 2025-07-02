@@ -375,3 +375,11 @@ UI Automation API docs are in your codebase search and in `context/ui-automation
 
 - [x] In the unfocused window list, provide a HWND number for each one. Then, provide a new MCP tool `focus_window` to GPT that accepts a mandatory HWND number and brings it to the front and focuses it. Update the system prompt.
     - *🤖 Updated UIContextGenerator to include HWND numbers in unfocused window listings. Created FocusWindowCommand.cs with WindowWalker.FocusWindow() method using SetForegroundWindow P/Invoke. Added focus_window MCP tool to server/src/index.ts with HWND parameter validation. Added command parsing in Program.cs and SetForegroundWindow declaration in NativeMethods.cs. Updated UIContextGenerator to mention focus_window tool availability.*
+
+- [ ] Try `scripts\test-computer-use-get-ui-context.sh` and inspect `temp\ui-context.txt`. See the snippet below. These two buttons have the same zoom steps. That should be impossible if the two buttons are non-overlapping, which they are. G0 _intersects_ those buttons, but that's not the intention. This should be the zoom path such that the final zoomed-in rectangle's _center_ is inside the target control's rectangle, since that's where we will click when GPT is ready. Thus, if the buttons don't overlap, they must necessarily have different zoom paths, but with likely a shared prefix. Fix it and test to verify that you no longer see two controls with the same zoom path.
+    ```
+    • 'Minimize' Button
+        📍 Zoom steps: G0
+    • 'Restore' Button
+        📍 Zoom steps: G0
+    ```
