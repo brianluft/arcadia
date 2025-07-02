@@ -209,6 +209,7 @@ server.setRequestHandler(ListToolsRequestSchema, async () => {
         required: ['goal'] as const,
       },
     } as const);
+  }
 
   // Add database tools
   tools.push(
