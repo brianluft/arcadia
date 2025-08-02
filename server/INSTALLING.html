@@ -75,155 +75,70 @@
     </div>
 
     <div class="content">
-        <h2>📋 Prerequisites</h2>
+        <h2>Table of Contents</h2>
+        <ul>
+            <li><a href="#prerequisites">Prerequisites</a></li>
+            <li><a href="#installation">Installation</a></li>
+            <li><a href="#configuration">Configuration</a></li>
+            <li><a href="#image-analysis">Image Analysis (optional)</a></li>
+            <li><a href="#sql-server">SQL Server Tools (optional)</a></li>
+            <li><a href="#logs">Command OutputLogs</a></li>
+        </ul>
+
+        <h2 id="prerequisites">Prerequisites</h2>
         <ul>
             <li>Windows 10/11</li>
             <li>Cursor IDE</li>
-            <li>Git for Windows (for Git Bash)</li>
+            <li>Git for Windows (<code>C:\Program Files\Git\bin\bash.exe</code>)</li>
         </ul>
 
-        <h2>🚀 Installation Steps</h2>
-
-        <div class="step">
-            <h3><span class="step-number">1</span>Extract Arcadia</h3>
-            <p>Extract the contents of this archive to a folder of your choice (e.g., <code>C:\Tools\arcadia\</code>)</p>
-        </div>
-
-        <div class="step">
-            <h3><span class="step-number">2</span>Configure Cursor MCP</h3>
-            <p>Add the following configuration to your <code>mcp.json</code> file:</p>
-            <pre>{
+        <h2 id="installation">Installation</h2>
+        <ol>
+            <li><strong>Extract:</strong> Unzip Arcadia to a folder of your choosing, e.g. <code>C:\Tools\arcadia</code>.</li>
+            <li><strong>Register with Cursor:</strong> File &rsaquo; Preferences &rsaquo; Cursor Settings. In the  Tools and Integrations section, click "New MCP Server" to edit <code>mcp.json</code>:
+<pre>{
   "mcpServers": {
     "arcadia": {
-      "command": "&lt;arcadia path&gt;\\node\\node.exe",
-      "args": [
-        "&lt;arcadia path&gt;\\server\\index.js"
-      ]
+      "command": "<i>&lt;arcadia&gt;</i>\\node\\node.exe",
+      "args": ["<i>&lt;arcadia&gt;</i>\\server\\index.js"]
     }
   }
 }</pre>
-            <div class="highlight">
-                <strong>⚠️ Important:</strong> Replace <code>&lt;arcadia path&gt;</code> with the actual path where you extracted Arcadia<br>
-                (e.g., <code>C:\\Tools\\arcadia</code>)
-            </div>
-        </div>
+                Replace <code>&lt;arcadia&gt;</code> with your installation path.
+            </li>
+            <li><strong>Add Cursor user rule:</strong> <br>
+                <code>Never use the `run_terminal_cmd` tool. Always use `mcp_arcadia_run_bash_command` to run terminal commands. There is no state kept between command executions. You are not able to interact; pass the non-interactive flag (e.g. -y) and avoid pagers.</code>
+            </li>
+            <li><strong>Restart Cursor.</strong></li>
+        </ol>
 
-        <div class="step">
-            <h3><span class="step-number">3</span>Restart Cursor</h3>
-            <p>Restart Cursor to load the new MCP server configuration.</p>
-        </div>
-
-        <div class="step">
-            <h3><span class="step-number">4</span>Set Up User Rules</h3>
-            <p>Add a user rule to Cursor:</p>
-            <code>Never use the `run_terminal_cmd` tool. Always use `mcp_arcadia_run_bash_command` to run terminal commands. There is no state kept between command executions. You are not able to interact; pass the non-interactive flag (e.g. -y) and avoid pagers.</code>
-        </div>
-
-        <div class="step">
-            <h3><span class="step-number">5</span>Verify Installation</h3>
-            <p>Ask the model to verify the presence of Arcadia MCP tools.</p>
-        </div>
-
-        <h2>⚙️ Configuration</h2>
-        <p>Arcadia uses a <code>config.jsonc</code> file located in its installation directory. The default configuration includes:</p>
+        <h2 id="configuration">Configuration</h2>
+        <p>Edit <code>config.jsonc</code> to adjust:</p>
         <ul>
-            <li><strong>Bash Path:</strong> <code>C:\Program Files\Git\bin\bash.exe</code> (default Git Bash location)</li>
-            <li><strong>Storage Directory:</strong> Defaults to <code>../storage/</code> relative to the server executable (storage and server are siblings). If specified in config, must be an absolute Windows-style path (e.g., <code>C:\Tools\arcadia\storage</code>)</li>
-            <li><strong>API Keys:</strong> OpenAI API key for image analysis features</li>
+            <li><code>bashPath</code> – Git Bash path.</li>
+            <li><code>storageDir</code> – absolute path for command output.</li>
+            <li><code>apiKeys.openai</code> – OpenAI key (required for image tools).</li>
+            <li><code>connections</code> – SQL Server connection strings.</li>
         </ul>
-        <p>You can modify these settings by editing the <code>config.jsonc</code> file.</p>
 
-        <h2>🖼️ Image Analysis Feature</h2>
-        <p>Arcadia includes a <code>read_image</code> tool that uses OpenAI's GPT-4o model to analyze images, describe their contents, and transcribe text. To use this feature:</p>
-        
-        <div class="step">
-            <h3><span class="step-number">1</span>Get an OpenAI API Key</h3>
-            <p>Sign up at <a href="https://platform.openai.com">platform.openai.com</a> and create an API key.</p>
-        </div>
+        <h2 id="image-analysis">Image Analysis (optional)</h2>
+        <ol>
+            <li>Get an OpenAI API key.</li>
+            <li>Add it to <code>apiKeys.openai</code> in <code>config.jsonc</code>.</li>
+            <li>Restart Cursor.</li>
+        </ol>
 
-        <div class="step">
-            <h3><span class="step-number">2</span>Configure the API Key</h3>
-            <p>Edit the <code>config.jsonc</code> file in your Arcadia installation directory and add your OpenAI API key:</p>
-            <pre>...
-  "apiKeys": {
-    "openai": "your-openai-api-key-here"
-  }
-...
-</pre>
-            <div class="highlight">
-                <strong>💡 Note:</strong> If you don't configure an OpenAI API key, the <code>read_image</code> tool will not be available. All other Arcadia features will continue to work normally.
-            </div>
-        </div>
+        <h2 id="sql-server">SQL Server Tools (optional)</h2>
+        <ol>
+            <li>Add connection strings under <code>connections</code> in <code>config.jsonc</code>.</li>
+            <li>Restart Cursor.</li>
+        </ol>
 
-        <div class="step">
-            <h3><span class="step-number">3</span>Restart Cursor</h3>
-            <p>Restart Cursor after updating the configuration to enable the image analysis feature.</p>
-        </div>
-
-        <h2>🗄️ SQL Server Database Connections</h2>
-        <p>Arcadia includes powerful SQL Server database tools that allow you to query databases, list objects, and explore schemas. You can configure SQL Server connections for easy access.</p>
-        
-        <div class="step">
-            <h3><span class="step-number">1</span>Configure Database Connections</h3>
-            <p>Edit the <code>config.jsonc</code> file in your Arcadia installation directory and add your SQL Server connections:</p>
-            <pre>{
-  ...
-  "connections": {
-    "my_production_db": "Server=prod-server.company.com;Database=ProductionDB;Trusted_Connection=True;Encrypt=True;",
-    "my_development_db": "Server=dev-server.company.com;Database=DevDB;User Id=myuser;Password=mypassword;Encrypt=False;"
-  }
-  ...
-}</pre>
-            <div class="highlight">
-                <strong>📝 Connection String Examples:</strong><br>
-                • <strong>Windows Authentication:</strong> <code>Server=ServerName;Database=DatabaseName;Trusted_Connection=True;Encrypt=True;</code><br>
-                • <strong>SQL Authentication:</strong> <code>Server=ServerName;Database=DatabaseName;User Id=username;Password=password;Encrypt=True;</code><br>
-                • <strong>Note:</strong> Set <code>Encrypt=False;</code> if your SQL Server doesn't support encryption or has certificate issues
-            </div>
-        </div>
-
-        <div class="step">
-            <h3><span class="step-number">2</span>Available Database Tools</h3>
-            <p>Once configured, you can use these database tools:</p>
-            <ul>
-                <li><strong>list_database_connections:</strong> Show all configured SQL Server connections</li>
-                <li><strong>list_database_schemas:</strong> List all databases and schemas on SQL Server</li>
-                <li><strong>list_database_objects:</strong> Find tables, views, procedures, functions, and types</li>
-                <li><strong>describe_database_object:</strong> Get detailed information about database objects</li>
-                <li><strong>run_sql_command:</strong> Execute SQL queries (always in read-only transactions)</li>
-                <li><strong>list_database_types:</strong> Show available parameter types for queries</li>
-            </ul>
-            <div class="highlight">
-                <strong>💡 SQLite Support:</strong> You can also work with SQLite databases directly by providing the file path instead of a connection name. No configuration needed for SQLite files.
-            </div>
-        </div>
-
-        <div class="step">
-            <h3><span class="step-number">3</span>Restart Cursor</h3>
-            <p>Restart Cursor after updating the configuration to enable the database tools with your connections.</p>
-        </div>
-
-        <h2>📋 Viewing Active Logs</h2>
-        <p>Arcadia includes a convenient log viewer that displays real-time activity from MCP server operations.</p>
-        
-        <div class="step">
-            <h3><span class="step-number">1</span>Access Log Viewer</h3>
-            <p>Double-click <code>logs.bat</code> in your Arcadia installation directory to open the log viewer.</p>
-            <div class="highlight">
-                <strong>💡 Tip:</strong> The log viewer will automatically display the most recent log file and update in real-time as new events occur. Use <code>--snapshot</code> flag to view current logs without monitoring for new entries.
-            </div>
-        </div>
-
-        <div class="step">
-            <h3><span class="step-number">2</span>Understanding Log Output</h3>
-            <p>Logs are displayed in chronological order with timestamps, showing:</p>
-            <ul>
-                <li>Command executions and their results</li>
-                <li>Database queries and responses</li>
-                <li>Image analysis requests</li>
-                <li>Configuration changes and errors</li>
-            </ul>
-        </div>
+        <h2 id="logs">Command Output Logs</h2>
+        <ul>
+            <li>Run <code>logs.bat</code> to follow the latest log file.</li>
+            <li>Add <code>--snapshot</code> to view current logs up to the current time without tailing.</li>
+        </ul>
     </div>
 </body>
 </html> 
