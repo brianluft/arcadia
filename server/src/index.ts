@@ -6,7 +6,6 @@ import { CallToolRequestSchema, ErrorCode, ListToolsRequestSchema, McpError } fr
 import { loadConfigFromDirectory } from './config.js';
 import { initializeStorageDirectoryFromDirectory, readOutputFile, generateTimestampedFilename } from './storage.js';
 import { runBashCommand } from './bash.js';
-import { readImage } from './image.js';
 import {
   runDatabaseCommand,
   getSqlServerConnectionString,
@@ -15,7 +14,6 @@ import {
   SqlParameter,
 } from './database.js';
 import { normalizePath, formatDatabaseOutputAsJsonl } from './utils.js';
-import OpenAI from 'openai';
 import * as fs from 'fs';
 import * as path from 'path';
 
@@ -49,20 +47,6 @@ try {
 } catch (error) {
   console.error('Failed to load configuration:', error);
   process.exit(1);
-}
-
-// Initialize OpenAI client if API key is configured
-let openaiClient: OpenAI | null = null;
-if (config.apiKeys?.openai) {
-  try {
-    openaiClient = new OpenAI({
-      apiKey: config.apiKeys.openai,
-    });
-    console.error('OpenAI client initialized');
-  } catch (error) {
-    console.error('Failed to initialize OpenAI client:', error);
-    process.exit(1);
-  }
 }
 
 // Initialize storage directory
@@ -166,30 +150,6 @@ server.setRequestHandler(ListToolsRequestSchema, async () => {
       },
     },
   ];
-
-  // Add read_image tool only if OpenAI client is available
-  if (openaiClient) {
-    tools.push({
-      name: 'read_image',
-      description: 'Ask GPT-4o a question about an image, allowing a text-only client to deal with images',
-      inputSchema: {
-        type: 'object' as const,
-        properties: {
-          image_path: {
-            type: 'string' as const,
-            description:
-              'Absolute path to a bmp/gif/jpeg/png/tiff image file. Accepts both Windows-style (C:\\path) and MSYS-style (/c/path) paths.',
-          },
-          prompt: {
-            type: 'string' as const,
-            description:
-              'Optional prompt for the OpenAI multimodal model. If not provided, defaults to "Describe this image to a blind user. Transcribe any text."',
-          },
-        },
-        required: ['image_path'] as const,
-      },
-    } as const);
-  }
 
   // Add database tools
   tools.push(
@@ -423,42 +383,6 @@ server.setRequestHandler(CallToolRequestSchema, async request => {
         };
       } catch (error) {
         throw new McpError(ErrorCode.InternalError, `Failed to read output file: ${error}`);
-      }
-
-    case 'read_image':
-      // Only allow read_image if OpenAI client is available
-      if (!openaiClient) {
-        throw new McpError(ErrorCode.InternalError, 'read_image tool requires OpenAI API key to be configured');
-      }
-
-      if (!args || typeof args.image_path !== 'string') {
-        throw new McpError(ErrorCode.InvalidParams, 'Missing or invalid image_path parameter');
-      }
-
-      try {
-        const result = await readImage(
-          args.image_path,
-          args.prompt as string | undefined,
-          openaiClient,
-          storageDirectory
-        );
-
-        // Build response text
-        const responseLines = [result.analysis];
-        if (result.processedImagePath) {
-          responseLines.push(`Note: Image was processed and saved to ${result.processedImagePath}`);
-        }
-
-        return {
-          content: [
-            {
-              type: 'text',
-              text: responseLines.join('\n\n'),
-            },
-          ],
-        };
-      } catch (error) {
-        throw new McpError(ErrorCode.InternalError, `Failed to read image: ${error}`);
       }
 
     case 'list_database_connections':

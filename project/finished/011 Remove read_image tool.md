@@ -1,0 +1,2 @@
+- [x] Completely remove the "Image analysis with AI" `read_image` feature. It is no longer required. Delete all code and documentation references to it. Remove `jimp` and `openai` deps in package.json after confirming that we no longer need them.
+  - 🤖 *Removed read_image MCP tool from index.ts, deleted image.ts file, removed jimp and openai dependencies from package.json, removed image analysis section from README.md, deleted finished task documentation, removed read_image test case and image.png test file, and removed OpenAI API key requirement from test validation.*

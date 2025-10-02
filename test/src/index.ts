@@ -210,7 +210,7 @@ async function main() {
     process.exit(1);
   }
 
-  // Verify the config file exists and has OpenAI key
+  // Verify the config file exists
   if (!fs.existsSync(configFilePath)) {
     console.error(`❌ ERROR: Configuration file not found at: ${configFilePath}`);
     console.error('   Make sure ARCADIA_CONFIG_FILE points to a valid config.jsonc file.');
@@ -223,12 +223,6 @@ async function main() {
   try {
     const configData = fs.readFileSync(configFilePath, 'utf8');
     config = parseJsonc(configData);
-
-    if (!config.apiKeys?.openai) {
-      console.error('❌ ERROR: OpenAI API key is required in the configuration file for running tests.');
-      console.error('   Add a valid OpenAI API key to the "apiKeys.openai" field in your config.jsonc file.');
-      process.exit(1);
-    }
 
     // Check if there's a SQL Server connection named "test"
     hasSqlServerTestConnection = !!config.connections?.sqlServer?.test;
@@ -330,16 +324,6 @@ async function main() {
         },
         expectedError: 'InvalidParams',
         description: 'Test read_output with missing filename parameter',
-      },
-      {
-        name: 'read_image_test',
-        toolName: 'read_image',
-        arguments: {
-          image_path: path.resolve(__dirname, '../../test/files/image.png'),
-          prompt: 'What text is visible in this image?',
-        },
-        expectedContent: 'Hello world',
-        description: 'Test read_image can analyze an image and extract text',
       },
       {
         name: 'database_path_windows_backslash',

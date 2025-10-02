@@ -80,7 +80,6 @@
             <li><a href="#prerequisites">Prerequisites</a></li>
             <li><a href="#installation">Installation</a></li>
             <li><a href="#configuration">Configuration</a></li>
-            <li><a href="#image-analysis">Image Analysis (optional)</a></li>
             <li><a href="#sql-server">SQL Server Tools (optional)</a></li>
             <li><a href="#logs">Command OutputLogs</a></li>
         </ul>
@@ -117,16 +116,8 @@
         <ul>
             <li><code>bashPath</code> – Git Bash path.</li>
             <li><code>storageDir</code> – absolute path for command output.</li>
-            <li><code>apiKeys.openai</code> – OpenAI key (required for image tools).</li>
             <li><code>connections</code> – SQL Server connection strings.</li>
         </ul>
-
-        <h2 id="image-analysis">Image Analysis (optional)</h2>
-        <ol>
-            <li>Get an OpenAI API key.</li>
-            <li>Add it to <code>apiKeys.openai</code> in <code>config.jsonc</code>.</li>
-            <li>Restart Cursor.</li>
-        </ol>
 
         <h2 id="sql-server">SQL Server Tools (optional)</h2>
         <ol>

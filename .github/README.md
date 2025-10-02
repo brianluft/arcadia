@@ -12,11 +12,6 @@
   - Improves on Cursor by automatically paging command outputs. Paging avoids blowing out the model's context from an unexpected long command output.
   - Improves on Cursor by adding mandatory timeouts to all command executions.
 
-- **Image analysis with AI**
-  - MCP tool: `read_image`
-  - Uses GPT-4o to analyze and describe images, transcribe text, and answer questions about visual content
-  - Improves on Cursor by letting the agent autonomously read images on disk. Cursor's multimodal function requires you to manually add images as context.
-  - Requires an OpenAI API key in `config.jsonc`.
 
 - **Database querying and exploration**
   - MCP tools: `list_database_connections`, `list_database_schemas`, `list_database_objects`, `describe_database_object`, `list_database_types`, `run_sql_command`
