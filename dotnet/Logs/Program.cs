@@ -25,6 +25,8 @@ class Program
 
     static async Task<int> Main(string[] args)
     {
+        Console.OutputEncoding = System.Text.Encoding.UTF8;
+
         var snapshotOption = new Option<bool>(
             "--snapshot",
             description: "Print the current contents of the last log file and exit"
@@ -191,7 +193,8 @@ class Program
         try
         {
             using var reader = new StreamReader(
-                new FileStream(logFile, FileMode.Open, FileAccess.Read, FileShare.ReadWrite)
+                new FileStream(logFile, FileMode.Open, FileAccess.Read, FileShare.ReadWrite),
+                System.Text.Encoding.UTF8
             );
             string? line;
             while ((line = await reader.ReadLineAsync()) != null)
@@ -335,7 +338,7 @@ class Program
                     );
                     fileStream.Seek(currentPos, SeekOrigin.Begin);
 
-                    using var reader = new StreamReader(fileStream);
+                    using var reader = new StreamReader(fileStream, System.Text.Encoding.UTF8);
                     string? line;
 
                     while ((line = await reader.ReadLineAsync(cancellationToken)) != null)
@@ -372,7 +375,7 @@ class Program
             using var fileStream = new FileStream(previousFile, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
             fileStream.Seek(fromPosition, SeekOrigin.Begin);
 
-            using var reader = new StreamReader(fileStream);
+            using var reader = new StreamReader(fileStream, System.Text.Encoding.UTF8);
             string? line;
             int lineCount = 0;
 
