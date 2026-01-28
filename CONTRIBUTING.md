@@ -7,7 +7,6 @@ Welcome to Arcadia development! This guide will help you set up your development
 ### Prerequisites
 
 - **Windows 10/11** (Arcadia is designed for Windows)
-- **Git for Windows** (provides Git Bash)
 - **Node.js is included** - The project includes its own Node.js runtime in the `node/` directory
 
 ### Environment Setup
@@ -68,5 +67,4 @@ If you encounter issues:
 
 1. Check that `ARCADIA_CONFIG_FILE` is set correctly
 2. Verify your configuration file has a valid OpenAI API key
-3. Make sure Git Bash is installed and accessible
-4. Run `scripts/build.sh` to see detailed error messages 
+3. Run `scripts/build.sh` to see detailed error messages

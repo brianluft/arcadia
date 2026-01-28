@@ -88,7 +88,6 @@
         <ul>
             <li>Windows 10/11</li>
             <li>Cursor IDE</li>
-            <li>Git for Windows (<code>C:\Program Files\Git\bin\bash.exe</code>)</li>
         </ul>
 
         <h2 id="installation">Installation</h2>
@@ -105,17 +104,13 @@
 }</pre>
                 Replace <code>&lt;arcadia&gt;</code> with your installation path.
             </li>
-            <li><strong>Add Cursor user rule:</strong> <br>
-                <code>Never use the `run_terminal_cmd` tool. Always use `mcp_arcadia_run_bash_command` to run terminal commands. There is no state kept between command executions. You are not able to interact; pass the non-interactive flag (e.g. -y) and avoid pagers.</code>
-            </li>
             <li><strong>Restart Cursor.</strong></li>
         </ol>
 
         <h2 id="configuration">Configuration</h2>
         <p>Edit <code>config.jsonc</code> to adjust:</p>
         <ul>
-            <li><code>bashPath</code> – Git Bash path.</li>
-            <li><code>storageDir</code> – absolute path for command output.</li>
+            <li><code>storageDir</code> – absolute path for output files.</li>
             <li><code>connections</code> – SQL Server connection strings.</li>
         </ul>
 

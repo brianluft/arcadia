@@ -10,9 +10,6 @@ export interface Config {
   storage?: {
     directory?: string;
   };
-  bash?: {
-    path?: string;
-  };
   apiKeys?: {
     openai?: string | null;
   };

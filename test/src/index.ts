@@ -285,18 +285,6 @@ async function main() {
         description: 'Test calling a non-existent tool',
       },
       {
-        name: 'run_bash_command_and_read_output',
-        toolName: 'run_bash_command',
-        arguments: {
-          command:
-            'echo "Line 1 with some words"; echo "Line 2 with different content"; echo "Line 3 has more words and text"; echo "Line 4 contains additional content"; echo "Line 5 with even more words to test"',
-          working_directory: 'C:\\',
-          timeout_seconds: 30,
-        },
-        expectedContent: 'Line 1 with some words',
-        description: 'Test run_bash_command generates output for read_output testing',
-      },
-      {
         name: 'read_output_nonexistent_file',
         toolName: 'read_output',
         arguments: {

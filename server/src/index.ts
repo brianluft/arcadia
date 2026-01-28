@@ -5,7 +5,6 @@ import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
 import { CallToolRequestSchema, ErrorCode, ListToolsRequestSchema, McpError } from '@modelcontextprotocol/sdk/types.js';
 import { loadConfigFromDirectory } from './config.js';
 import { initializeStorageDirectoryFromDirectory, readOutputFile, generateTimestampedFilename } from './storage.js';
-import { runBashCommand } from './bash.js';
 import {
   runDatabaseCommand,
   getSqlServerConnectionString,
@@ -59,13 +58,6 @@ try {
   process.exit(1);
 }
 
-// Check that bash exists
-const bashPath = config.bash?.path || 'C:\\Program Files\\Git\\bin\\bash.exe';
-if (!fs.existsSync(bashPath)) {
-  console.error(`Bash not found at configured path: ${bashPath}`);
-  process.exit(1);
-}
-
 const server = new Server(
   {
     name: 'arcadia-server',
@@ -81,31 +73,6 @@ const server = new Server(
 // List available tools
 server.setRequestHandler(ListToolsRequestSchema, async () => {
   const tools: any[] = [
-    {
-      name: 'run_bash_command',
-      description: 'Run a bash command with timeout and output capture',
-      inputSchema: {
-        type: 'object',
-        properties: {
-          command: {
-            type: 'string',
-            description: 'The bash command to execute',
-          },
-          working_directory: {
-            type: 'string',
-            description:
-              'Working directory (absolute path required). Accepts C:\\Foo\\Bar, /c/Foo/Bar, or /c:/Foo/Bar formats',
-          },
-          timeout_seconds: {
-            type: 'number',
-            description: 'Timeout in seconds (recommended default: 120)',
-            minimum: 1,
-            maximum: 9999,
-          },
-        },
-        required: ['command', 'working_directory', 'timeout_seconds'],
-      },
-    },
     {
       name: 'read_output',
       description: 'Read output from a stored file with pagination support',
@@ -264,44 +231,6 @@ server.setRequestHandler(CallToolRequestSchema, async request => {
   const { name, arguments: args } = request.params;
 
   switch (name) {
-    case 'run_bash_command':
-      if (!args || typeof args.command !== 'string') {
-        throw new McpError(ErrorCode.InvalidParams, 'Missing or invalid command parameter');
-      }
-      if (!args || typeof args.working_directory !== 'string') {
-        throw new McpError(ErrorCode.InvalidParams, 'Missing or invalid working_directory parameter');
-      }
-      if (!args || typeof args.timeout_seconds !== 'number') {
-        throw new McpError(ErrorCode.InvalidParams, 'Missing or invalid timeout_seconds parameter');
-      }
-
-      try {
-        const result = await runBashCommand(
-          args.command,
-          args.working_directory,
-          args.timeout_seconds,
-          config,
-          storageDirectory
-        );
-
-        // Build response text
-        const responseLines = [...result.output, result.status];
-        if (result.truncationMessage) {
-          responseLines.push(result.truncationMessage);
-        }
-
-        return {
-          content: [
-            {
-              type: 'text',
-              text: responseLines.join('\n'),
-            },
-          ],
-        };
-      } catch (error) {
-        throw new McpError(ErrorCode.InternalError, `Failed to run bash command: ${error}`);
-      }
-
     case 'read_output':
       if (!args || typeof args.filename !== 'string') {
         throw new McpError(ErrorCode.InvalidParams, 'Missing or invalid filename parameter');
